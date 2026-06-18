@@ -15,6 +15,11 @@ public class Main {
             if (command.startsWith("cd ")) {
             String dir = command.substring(3);
 
+            if (dir.equals("~")) {
+            currentDir = System.getenv("HOME");
+            continue;
+        }
+
             File target;
 
             if (dir.startsWith("/")) {
