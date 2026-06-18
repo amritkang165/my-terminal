@@ -15,6 +15,10 @@ public class Main {
                 System.out.println(command.substring(5));
                 continue;
             }
+            if (command.equals("pwd")) {
+            System.out.println(System.getProperty("user.dir"));
+            continue;
+        }
             
             if (command.startsWith("type ")) {
                 String cmd = command.substring(5);
