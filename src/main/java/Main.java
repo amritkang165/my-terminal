@@ -54,7 +54,6 @@ int nextJobId = 1;
        
         while (true) {
             reapJobs(jobs);
-System.out.print("$ ");
             System.out.print("$ ");
             String command = sc.nextLine();
             if (command.equals("exit")) {
