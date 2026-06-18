@@ -133,15 +133,24 @@ if (cmd.equals("echo") || cmd.equals("exit") || cmd.equals("type") || cmd.equals
                 argsList.add(current.toString());
             }
 
-            if (current.length() > 0) {
-    argsList.add(current.toString());
-}
+  
 
-boolean background = false;
+boolean background = command.trim().endsWith("&");
 
-if (!argsList.isEmpty() && argsList.get(argsList.size() - 1).equals("&")) {
-    background = true;
-    argsList.remove(argsList.size() - 1);
+if (background && !argsList.isEmpty()) {
+    String last = argsList.get(argsList.size() - 1);
+
+    if (last.equals("&")) {
+        argsList.remove(argsList.size() - 1);
+    } else if (last.endsWith("&")) {
+        last = last.substring(0, last.length() - 1);
+
+        if (last.isEmpty()) {
+            argsList.remove(argsList.size() - 1);
+        } else {
+            argsList.set(argsList.size() - 1, last);
+        }
+    }
 }
 
 String stdoutFile = null;
