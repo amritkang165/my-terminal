@@ -46,6 +46,25 @@ public class Main {
                 continue;
             }
 
+            String[] parts = command.split(" ");
+
+            String path = System.getenv("PATH");
+            String[] dirs = path.split(File.pathSeparator);
+
+            for (String dir : dirs) {
+                File file = new File(dir, parts[0]);
+
+                if (file.exists() && file.canExecute()) {
+                    ProcessBuilder pb = new ProcessBuilder(parts);
+                    pb.inheritIO();
+
+                    Process p = pb.start();
+                    p.waitFor();
+
+                    break;
+                }
+            }
+
             System.out.println(command + ": command not found");
     }
 }
