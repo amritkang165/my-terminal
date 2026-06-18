@@ -262,10 +262,11 @@ boolean appendStderr = false;
                         pb.redirectError(ProcessBuilder.Redirect.INHERIT);
                     }
 
-                   Process p = pb.start();
+       Process p = pb.start();
 
 if (background) {
-    System.out.println("[1] " + p.pid());
+    currentJob = new Job(nextJobId++, p, command);
+    System.out.println("[" + currentJob.id + "] " + p.pid());
 } else {
     p.waitFor();
 }
