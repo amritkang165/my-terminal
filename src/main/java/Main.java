@@ -90,8 +90,6 @@ int nextJobId = 1;
         }
 if (command.equals("jobs")) {
 
-    
-
     for (int i = 0; i < jobs.size(); i++) {
         Job job = jobs.get(i);
 
@@ -102,16 +100,26 @@ if (command.equals("jobs")) {
             marker = '-';
         }
 
+        boolean done;
+
+        try {
+            job.process.exitValue();
+            done = true;
+        } catch (IllegalThreadStateException e) {
+            done = false;
+        }
+
         System.out.printf("[%d]%c  %-24s%s%n",
                 job.id,
                 marker,
-                "Running",
-                job.command);
+                done ? "Done" : "Running",
+                done
+                        ? job.command.replaceFirst("\\s*&\\s*$", "")
+                        : job.command);
     }
 
     continue;
 }
-            
             if (command.startsWith("type ")) {
                 String cmd = command.substring(5);
 
