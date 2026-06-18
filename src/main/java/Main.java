@@ -50,12 +50,32 @@ static class Job {
     }
 
 }
+
+static int getNextJobId(java.util.ArrayList<Job> jobs) {
+    int id = 1;
+
+    while (true) {
+        boolean used = false;
+
+        for (Job job : jobs) {
+            if (job.id == id) {
+                used = true;
+                break;
+            }
+        }
+
+        if (!used) {
+            return id;
+        }
+
+        id++;
+    }
+}
     public static void main(String[] args) throws Exception {
         Scanner sc = new Scanner(System.in);
         String currentDir = System.getProperty("user.dir");
 
        java.util.ArrayList<Job> jobs = new java.util.ArrayList<>();
-int nextJobId = 1;
        
         while (true) {
             reapJobs(jobs);
@@ -328,8 +348,8 @@ boolean appendStderr = false;
        Process p = pb.start();
 
 if (background) {
-    Job job = new Job(nextJobId++, p, command);
-    jobs.add(job);
+Job job = new Job(getNextJobId(jobs), p, command);    
+jobs.add(job);
 
     System.out.println("[" + job.id + "] " + p.pid());
 } else {
