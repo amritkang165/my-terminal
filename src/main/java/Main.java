@@ -75,6 +75,19 @@ public class Main {
 
             java.util.ArrayList<String> argsList = new java.util.ArrayList<>();
 
+            String redirectFile = null;
+
+            for (int i = 0; i < argsList.size(); i++) {
+                if (argsList.get(i).equals(">") || argsList.get(i).equals("1>")) {
+                    redirectFile = argsList.get(i + 1);
+
+                    argsList.remove(i + 1);
+                    argsList.remove(i);
+
+                    break;
+                }
+            }
+
             StringBuilder current = new StringBuilder();
 
             boolean inSingleQuote = false;
@@ -142,7 +155,21 @@ public class Main {
                 if (file.exists() && file.canExecute()) {
                     ProcessBuilder pb = new ProcessBuilder(parts);
                     pb.directory(new File(currentDir));
-                    pb.inheritIO();
+
+                    if (redirectFile != null) {
+                        File out;
+
+                        if (new File(redirectFile).isAbsolute()) {
+                            out = new File(redirectFile);
+                        } else {
+                            out = new File(currentDir, redirectFile);
+                        }
+
+                        pb.redirectOutput(out);
+                        pb.redirectError(ProcessBuilder.Redirect.INHERIT);
+                    } else {
+                        pb.inheritIO();
+                    }
 
                     Process p = pb.start();
                     p.waitFor();
