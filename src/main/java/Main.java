@@ -105,7 +105,7 @@ static int getNextJobId(java.util.ArrayList<Job> jobs) {
 
     continue;
 }
-            }
+            
             if (command.equals("exit")) {
                 break;
             }
