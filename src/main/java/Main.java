@@ -1,6 +1,9 @@
 import java.io.File;
 import java.util.Scanner;
-static class Job {
+
+public class Main {
+
+    static class Job {
     int id;
     Process process;
     String command;
@@ -11,7 +14,6 @@ static class Job {
         this.command = command;
     }
 }
-public class Main {
     public static void main(String[] args) throws Exception {
         Scanner sc = new Scanner(System.in);
         String currentDir = System.getProperty("user.dir");
