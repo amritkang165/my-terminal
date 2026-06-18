@@ -90,7 +90,7 @@ int nextJobId = 1;
         }
 if (command.equals("jobs")) {
 
-    reapJobs(jobs);
+    
 
     for (int i = 0; i < jobs.size(); i++) {
         Job job = jobs.get(i);
