@@ -93,89 +93,111 @@ public class Main {
 
             String command = sc.nextLine();
 
-            if (command.contains("|")) {
+if (command.contains("|")) {
 
-                String[] cmds = command.split("\\|", 2);
+    String[] pipelineCommands = command.split("\\|");
 
-                String left = cmds[0].trim();
-                String right = cmds[1].trim();
+    java.util.List<ProcessBuilder> builders =
+            new java.util.ArrayList<>();
 
-                if (left.startsWith("echo ")) {
+    boolean handledBuiltin = false;
 
-                    String output = left.substring(5) + "\n";
+    if (pipelineCommands.length == 2) {
 
-                    ProcessBuilder pb =
-                            new ProcessBuilder(right.split("\\s+"));
+        String left = pipelineCommands[0].trim();
+        String right = pipelineCommands[1].trim();
 
-                    pb.directory(new File(currentDir));
-                    pb.redirectError(ProcessBuilder.Redirect.INHERIT);
-                    pb.redirectOutput(ProcessBuilder.Redirect.INHERIT);
+        if (left.startsWith("echo ")) {
 
-                    Process p = pb.start();
+            String output = left.substring(5) + "\n";
 
-                    p.getOutputStream().write(output.getBytes());
-                    p.getOutputStream().flush();
-                    p.getOutputStream().close();
+            ProcessBuilder pb =
+                    new ProcessBuilder(right.split("\\s+"));
 
-                    p.waitFor();
+            pb.directory(new File(currentDir));
+            pb.redirectError(ProcessBuilder.Redirect.INHERIT);
+            pb.redirectOutput(ProcessBuilder.Redirect.INHERIT);
 
-                    continue;
-                }
+            Process p = pb.start();
 
-                if (right.startsWith("type ")) {
+            p.getOutputStream().write(output.getBytes());
+            p.getOutputStream().flush();
+            p.getOutputStream().close();
 
-                    String cmd = right.substring(5);
+            p.waitFor();
 
-                    if (isBuiltin(cmd)) {
-                        System.out.println(cmd + " is a shell builtin");
-                    } else {
+            handledBuiltin = true;
+        }
 
-                        String path = System.getenv("PATH");
-                        String[] dirs = path.split(File.pathSeparator);
+        if (!handledBuiltin && right.startsWith("type ")) {
 
-                        boolean found = false;
+            String cmd = right.substring(5);
 
-                        for (String dir : dirs) {
-                            File file = new File(dir, cmd);
+            if (isBuiltin(cmd)) {
+                System.out.println(cmd + " is a shell builtin");
+            } else {
 
-                            if (file.exists() && file.canExecute()) {
-                                System.out.println(
-                                        cmd + " is " + file.getAbsolutePath()
-                                );
-                                found = true;
-                                break;
-                            }
-                        }
+                String path = System.getenv("PATH");
+                String[] dirs = path.split(File.pathSeparator);
 
-                        if (!found) {
-                            System.out.println(cmd + ": not found");
-                        }
-                    }
+                boolean foundType = false;
 
-                    continue;
-                }
+                for (String dir : dirs) {
 
-                String[] leftParts = left.split("\\s+");
-                String[] rightParts = right.split("\\s+");
+                    File file = new File(dir, cmd);
 
-                ProcessBuilder pb1 = new ProcessBuilder(leftParts);
-                pb1.directory(new File(currentDir));
-                pb1.redirectError(ProcessBuilder.Redirect.INHERIT);
-
-                ProcessBuilder pb2 = new ProcessBuilder(rightParts);
-                pb2.directory(new File(currentDir));
-                pb2.redirectError(ProcessBuilder.Redirect.INHERIT);
-                pb2.redirectOutput(ProcessBuilder.Redirect.INHERIT);
-
-                java.util.List<Process> processes =
-                        ProcessBuilder.startPipeline(
-                                java.util.List.of(pb1, pb2)
+                    if (file.exists() && file.canExecute()) {
+                        System.out.println(
+                                cmd + " is "
+                                + file.getAbsolutePath()
                         );
+                        foundType = true;
+                        break;
+                    }
+                }
 
-                processes.get(processes.size() - 1).waitFor();
-
-                continue;
+                if (!foundType) {
+                    System.out.println(cmd + ": not found");
+                }
             }
+
+            handledBuiltin = true;
+        }
+    }
+
+    if (handledBuiltin) {
+        continue;
+    }
+
+    for (int i = 0; i < pipelineCommands.length; i++) {
+
+        String[] parts =
+                pipelineCommands[i]
+                        .trim()
+                        .split("\\s+");
+
+        ProcessBuilder pb =
+                new ProcessBuilder(parts);
+
+        pb.directory(new File(currentDir));
+        pb.redirectError(ProcessBuilder.Redirect.INHERIT);
+
+        if (i == pipelineCommands.length - 1) {
+            pb.redirectOutput(ProcessBuilder.Redirect.INHERIT);
+        }
+
+        builders.add(pb);
+    }
+
+    java.util.List<Process> processes =
+            ProcessBuilder.startPipeline(builders);
+
+    processes.get(processes.size() - 1).waitFor();
+
+    continue;
+}
+
+
 
             if (command.equals("exit")) {
                 break;
