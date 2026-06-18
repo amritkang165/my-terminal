@@ -113,14 +113,15 @@ static int getNextJobId(java.util.ArrayList<Job> jobs) {
         }
     });
 
-    pipeThread.start();
+pipeThread.start();
 
-    p1.waitFor();
-    pipeThread.join();
-    p2.waitFor();
+p2.waitFor();
 
-    continue;
-}
+p1.destroyForcibly();
+
+pipeThread.join();
+
+continue;
             if (command.equals("exit")) {
                 break;
             }
