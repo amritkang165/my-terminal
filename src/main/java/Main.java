@@ -12,18 +12,20 @@ public class Main {
         try {
             job.process.exitValue();
 
-            char marker = ' ';
-            if (i == jobs.size() - 1) {
-                marker = '+';
-            } else if (i == jobs.size() - 2) {
-                marker = '-';
-            }
+            if (!job.notified) {
+                char marker = ' ';
+                if (i == jobs.size() - 1) {
+                    marker = '+';
+                } else if (i == jobs.size() - 2) {
+                    marker = '-';
+                }
 
-            System.out.printf("[%d]%c  %-24s%s%n",
-                    job.id,
-                    marker,
-                    "Done",
-                    job.command.replaceFirst("\\s*&\\s*$", ""));
+                System.out.printf("[%d]%c  %-24s%s%n",
+                        job.id,
+                        marker,
+                        "Done",
+                        job.command.replaceFirst("\\s*&\\s*$", ""));
+            }
 
             completed.add(job);
 
@@ -34,16 +36,19 @@ public class Main {
     jobs.removeAll(completed);
 }
 
-    static class Job {
+static class Job {
     int id;
     Process process;
     String command;
+    boolean notified;
 
     Job(int id, Process process, String command) {
         this.id = id;
         this.process = process;
         this.command = command;
+        this.notified = false;
     }
+
 }
     public static void main(String[] args) throws Exception {
         Scanner sc = new Scanner(System.in);
@@ -107,6 +112,10 @@ if (command.equals("jobs")) {
             done = true;
         } catch (IllegalThreadStateException e) {
             done = false;
+        }
+
+        if (done) {
+            job.notified = true;
         }
 
         System.out.printf("[%d]%c  %-24s%s%n",
