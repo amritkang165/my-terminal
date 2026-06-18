@@ -41,13 +41,15 @@ public class Main {
             System.out.println(currentDir);
             continue;
         }
+        if (command.equals("jobs")) {
+    continue;
+}
         
             
             if (command.startsWith("type ")) {
                 String cmd = command.substring(5);
 
-                if (cmd.equals("echo") || cmd.equals("exit") || cmd.equals("type") || cmd.equals("pwd") || cmd.equals("cd")) {
-                   System.out.println(cmd + " is a shell builtin");
+if (cmd.equals("echo") || cmd.equals("exit") || cmd.equals("type") || cmd.equals("pwd") || cmd.equals("cd") || cmd.equals("jobs")) {                   System.out.println(cmd + " is a shell builtin");
                     continue;
                 }
 
