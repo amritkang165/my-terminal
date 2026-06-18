@@ -57,26 +57,38 @@ int nextJobId = 1;
             continue;
         }
 if (command.equals("jobs")) {
+    java.util.ArrayList<Job> completed = new java.util.ArrayList<>();
+
     for (int i = 0; i < jobs.size(); i++) {
         Job job = jobs.get(i);
 
         char marker = ' ';
-
         if (i == jobs.size() - 1) {
             marker = '+';
         } else if (i == jobs.size() - 2) {
             marker = '-';
         }
 
-        System.out.printf("[%d]%c  %-24s%s%n",
-                job.id,
-                marker,
-                "Running",
-                job.command);
+        if (job.process.isAlive()) {
+            System.out.printf("[%d]%c  %-24s%s%n",
+                    job.id,
+                    marker,
+                    "Running",
+                    job.command);
+        } else {
+            System.out.printf("[%d]%c  %-24s%s%n",
+                    job.id,
+                    marker,
+                    "Done",
+                    job.command.replaceFirst("\\s*&\\s*$", ""));
+
+            completed.add(job);
+        }
     }
 
+    jobs.removeAll(completed);
     continue;
-}  
+}
             
             if (command.startsWith("type ")) {
                 String cmd = command.substring(5);
