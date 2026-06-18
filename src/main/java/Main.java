@@ -75,18 +75,7 @@ public class Main {
 
             java.util.ArrayList<String> argsList = new java.util.ArrayList<>();
 
-            String redirectFile = null;
-
-            for (int i = 0; i < argsList.size(); i++) {
-                if (argsList.get(i).equals(">") || argsList.get(i).equals("1>")) {
-                    redirectFile = argsList.get(i + 1);
-
-                    argsList.remove(i + 1);
-                    argsList.remove(i);
-
-                    break;
-                }
-            }
+            
 
             StringBuilder current = new StringBuilder();
 
@@ -140,6 +129,19 @@ public class Main {
 
             if (current.length() > 0) {
                 argsList.add(current.toString());
+            }
+
+            String redirectFile = null;
+
+            for (int i = 0; i < argsList.size(); i++) {
+                if (argsList.get(i).equals(">") || argsList.get(i).equals("1>")) {
+                    redirectFile = argsList.get(i + 1);
+
+                    argsList.remove(i + 1);
+                    argsList.remove(i);
+
+                    break;
+                }
             }
 
             String[] parts = argsList.toArray(new String[0]);
