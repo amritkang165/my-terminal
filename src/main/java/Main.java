@@ -73,7 +73,34 @@ public class Main {
                 continue;
             }
 
-            String[] parts = command.split(" ");
+            java.util.ArrayList<String> argsList = new java.util.ArrayList<>();
+
+            StringBuilder current = new StringBuilder();
+            boolean inSingleQuote = false;
+
+            for (int i = 0; i < command.length(); i++) {
+                char c = command.charAt(i);
+
+                if (c == '\'') {
+                    inSingleQuote = !inSingleQuote;
+                    continue;
+                }
+
+                if (Character.isWhitespace(c) && !inSingleQuote) {
+                    if (current.length() > 0) {
+                        argsList.add(current.toString());
+                        current.setLength(0);
+                    }
+                } else {
+                    current.append(c);
+                }
+            }
+
+            if (current.length() > 0) {
+                argsList.add(current.toString());
+            }
+
+            String[] parts = argsList.toArray(new String[0]);
 
             String path = System.getenv("PATH");
             String[] dirs = path.split(File.pathSeparator);
