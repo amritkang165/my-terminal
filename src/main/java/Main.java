@@ -3,6 +3,37 @@ import java.util.Scanner;
 
 public class Main {
 
+    static void reapJobs(java.util.ArrayList<Job> jobs) {
+    java.util.ArrayList<Job> completed = new java.util.ArrayList<>();
+
+    for (int i = 0; i < jobs.size(); i++) {
+        Job job = jobs.get(i);
+
+        try {
+            job.process.exitValue();
+
+            char marker = ' ';
+            if (i == jobs.size() - 1) {
+                marker = '+';
+            } else if (i == jobs.size() - 2) {
+                marker = '-';
+            }
+
+            System.out.printf("[%d]%c  %-24s%s%n",
+                    job.id,
+                    marker,
+                    "Done",
+                    job.command.replaceFirst("\\s*&\\s*$", ""));
+
+            completed.add(job);
+
+        } catch (IllegalThreadStateException ignored) {
+        }
+    }
+
+    jobs.removeAll(completed);
+}
+
     static class Job {
     int id;
     Process process;
@@ -22,6 +53,8 @@ public class Main {
 int nextJobId = 1;
        
         while (true) {
+            reapJobs(jobs);
+System.out.print("$ ");
             System.out.print("$ ");
             String command = sc.nextLine();
             if (command.equals("exit")) {
@@ -58,7 +91,7 @@ int nextJobId = 1;
         }
 if (command.equals("jobs")) {
 
-    java.util.ArrayList<Job> completed = new java.util.ArrayList<>();
+    reapJobs(jobs);
 
     for (int i = 0; i < jobs.size(); i++) {
         Job job = jobs.get(i);
@@ -70,28 +103,13 @@ if (command.equals("jobs")) {
             marker = '-';
         }
 
-        try {
-            job.process.exitValue();
+        System.out.printf("[%d]%c  %-24s%s%n",
+                job.id,
+                marker,
+                "Running",
+                job.command);
+    }
 
-            System.out.printf("[%d]%c  %-24s%s%n",
-                    job.id,
-                    marker,
-                    "Done",
-                    job.command.replaceFirst("\\s*&\\s*$", ""));
-
-            completed.add(job);
-
-        } catch (IllegalThreadStateException e) {
-
-            System.out.printf("[%d]%c  %-24s%s%n",
-                    job.id,
-                    marker,
-                    "Running",
-                    job.command);
-        }
-    }  
-
-    jobs.removeAll(completed);
     continue;
 }
             
