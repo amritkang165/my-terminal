@@ -93,11 +93,13 @@ static int getNextJobId(java.util.ArrayList<Job> jobs) {
     ProcessBuilder pb1 = new ProcessBuilder(leftParts);
     pb1.directory(new File(currentDir));
     pb1.redirectError(ProcessBuilder.Redirect.INHERIT);
+    pb1.redirectOutput(ProcessBuilder.Redirect.PIPE);
 
     ProcessBuilder pb2 = new ProcessBuilder(rightParts);
-    pb2.directory(new File(currentDir));
-    pb2.redirectError(ProcessBuilder.Redirect.INHERIT);
-    pb2.redirectOutput(ProcessBuilder.Redirect.INHERIT);
+pb2.directory(new File(currentDir));
+pb2.redirectError(ProcessBuilder.Redirect.INHERIT);
+pb2.redirectInput(ProcessBuilder.Redirect.PIPE);
+pb2.redirectOutput(ProcessBuilder.Redirect.INHERIT);
 
     Process p1 = pb1.start();
     Process p2 = pb2.start();
