@@ -76,17 +76,24 @@ public class Main {
             java.util.ArrayList<String> argsList = new java.util.ArrayList<>();
 
             StringBuilder current = new StringBuilder();
+
             boolean inSingleQuote = false;
+            boolean inDoubleQuote = false;
 
             for (int i = 0; i < command.length(); i++) {
                 char c = command.charAt(i);
 
-                if (c == '\'') {
+                if (c == '\'' && !inDoubleQuote) {
                     inSingleQuote = !inSingleQuote;
                     continue;
                 }
 
-                if (Character.isWhitespace(c) && !inSingleQuote) {
+                if (c == '"' && !inSingleQuote) {
+                    inDoubleQuote = !inDoubleQuote;
+                    continue;
+                }
+
+                if (Character.isWhitespace(c) && !inSingleQuote && !inDoubleQuote) {
                     if (current.length() > 0) {
                         argsList.add(current.toString());
                         current.setLength(0);
