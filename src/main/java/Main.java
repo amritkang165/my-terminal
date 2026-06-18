@@ -1,10 +1,23 @@
 import java.io.File;
 import java.util.Scanner;
+static class Job {
+    int id;
+    Process process;
+    String command;
 
+    Job(int id, Process process, String command) {
+        this.id = id;
+        this.process = process;
+        this.command = command;
+    }
+}
 public class Main {
     public static void main(String[] args) throws Exception {
         Scanner sc = new Scanner(System.in);
         String currentDir = System.getProperty("user.dir");
+
+        Job currentJob = null;
+int nextJobId = 1;
        
         while (true) {
             System.out.print("$ ");
@@ -41,10 +54,15 @@ public class Main {
             System.out.println(currentDir);
             continue;
         }
-        if (command.equals("jobs")) {
+ if (command.equals("jobs")) {
+    if (currentJob != null && currentJob.process.isAlive()) {
+        System.out.printf("[%d]+  %-24s%s%n",
+                currentJob.id,
+                "Running",
+                currentJob.command);
+    }
     continue;
-}
-        
+}        
             
             if (command.startsWith("type ")) {
                 String cmd = command.substring(5);
