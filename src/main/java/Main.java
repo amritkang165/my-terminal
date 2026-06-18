@@ -70,21 +70,25 @@ if (command.equals("jobs")) {
             marker = '-';
         }
 
-        if (job.process.isAlive()) {
-            System.out.printf("[%d]%c  %-24s%s%n",
-                    job.id,
-                    marker,
-                    "Running",
-                    job.command);
-        } else {
-            System.out.printf("[%d]%c  %-24s%s%n",
-                    job.id,
-                    marker,
-                    "Done",
-                    job.command.replaceFirst("\\s*&\\s*$", ""));
-            completed.add(job);
-        }
-    }
+        try {
+    job.process.exitValue();
+
+    System.out.printf("[%d]%c  %-24s%s%n",
+            job.id,
+            marker,
+            "Done",
+            job.command.replaceFirst("\\s*&\\s*$", ""));
+
+    completed.add(job);
+
+} catch (IllegalThreadStateException e) {
+
+    System.out.printf("[%d]%c  %-24s%s%n",
+            job.id,
+            marker,
+            "Running",
+            job.command);
+}
 
     jobs.removeAll(completed);
 
