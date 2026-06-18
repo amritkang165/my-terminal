@@ -18,7 +18,7 @@ public class Main {
         Scanner sc = new Scanner(System.in);
         String currentDir = System.getProperty("user.dir");
 
-        Job currentJob = null;
+       java.util.ArrayList<Job> jobs = new java.util.ArrayList<>();
 int nextJobId = 1;
        
         while (true) {
@@ -56,15 +56,27 @@ int nextJobId = 1;
             System.out.println(currentDir);
             continue;
         }
- if (command.equals("jobs")) {
-    if (currentJob != null && currentJob.process.isAlive()) {
-        System.out.printf("[%d]+  %-24s%s%n",
-                currentJob.id,
+if (command.equals("jobs")) {
+    for (int i = 0; i < jobs.size(); i++) {
+        Job job = jobs.get(i);
+
+        char marker = ' ';
+
+        if (i == jobs.size() - 1) {
+            marker = '+';
+        } else if (i == jobs.size() - 2) {
+            marker = '-';
+        }
+
+        System.out.printf("[%d]%c  %-24s%s%n",
+                job.id,
+                marker,
                 "Running",
-                currentJob.command);
+                job.command);
     }
+
     continue;
-}        
+}  
             
             if (command.startsWith("type ")) {
                 String cmd = command.substring(5);
@@ -265,8 +277,10 @@ boolean appendStderr = false;
        Process p = pb.start();
 
 if (background) {
-    currentJob = new Job(nextJobId++, p, command);
-    System.out.println("[" + currentJob.id + "] " + p.pid());
+    Job job = new Job(nextJobId++, p, command);
+    jobs.add(job);
+
+    System.out.println("[" + job.id + "] " + p.pid());
 } else {
     p.waitFor();
 }
