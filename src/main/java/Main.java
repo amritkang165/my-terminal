@@ -171,10 +171,42 @@ if (command.contains("|")) {
 
     for (int i = 0; i < pipelineCommands.length; i++) {
 
-        String[] parts =
-                pipelineCommands[i]
-                        .trim()
-                        .split("\\s+");
+        java.util.ArrayList<String> partList =
+        new java.util.ArrayList<>();
+
+String cmdPart = pipelineCommands[i].trim();
+
+StringBuilder currentPart = new StringBuilder();
+
+boolean inQuotes = false;
+
+for (int j = 0; j < cmdPart.length(); j++) {
+
+    char ch = cmdPart.charAt(j);
+
+    if (ch == '"') {
+        inQuotes = !inQuotes;
+        continue;
+    }
+
+    if (Character.isWhitespace(ch) && !inQuotes) {
+
+        if (currentPart.length() > 0) {
+            partList.add(currentPart.toString());
+            currentPart.setLength(0);
+        }
+
+    } else {
+        currentPart.append(ch);
+    }
+}
+
+if (currentPart.length() > 0) {
+    partList.add(currentPart.toString());
+}
+
+String[] parts =
+        partList.toArray(new String[0]);
 
         ProcessBuilder pb =
                 new ProcessBuilder(parts);
