@@ -71,7 +71,6 @@ public class Main {
             if (!found) {
                 System.out.println(command + ": command not found");
             }
-            System.out.println(command + ": command not found");
     }
 }
 }
