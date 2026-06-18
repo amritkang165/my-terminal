@@ -134,23 +134,42 @@ public class Main {
             String stdoutFile = null;
             String stderrFile = null;
 
+            boolean appendStdout = false;
+            boolean appendStderr = false;
+
             for (int i = 0; i < argsList.size(); i++) {
-                String arg = argsList.get(i);
+    String arg = argsList.get(i);
 
-                if (arg.equals(">") || arg.equals("1>")) {
-                    stdoutFile = argsList.get(i + 1);
+    if (arg.equals(">") || arg.equals("1>")) {
+        stdoutFile = argsList.get(i + 1);
+        appendStdout = false;
 
-                    argsList.remove(i + 1);
-                    argsList.remove(i);
-                    i--;
-                } else if (arg.equals("2>")) {
-                    stderrFile = argsList.get(i + 1);
+        argsList.remove(i + 1);
+        argsList.remove(i);
+        i--;
+    } else if (arg.equals(">>") || arg.equals("1>>")) {
+        stdoutFile = argsList.get(i + 1);
+        appendStdout = true;
 
-                    argsList.remove(i + 1);
-                    argsList.remove(i);
-                    i--;
-                }
-            }
+        argsList.remove(i + 1);
+        argsList.remove(i);
+        i--;
+    } else if (arg.equals("2>")) {
+        stderrFile = argsList.get(i + 1);
+        appendStderr = false;
+
+        argsList.remove(i + 1);
+        argsList.remove(i);
+        i--;
+    } else if (arg.equals("2>>")) {
+        stderrFile = argsList.get(i + 1);
+        appendStderr = true;
+
+        argsList.remove(i + 1);
+        argsList.remove(i);
+        i--;
+    }
+}
 
             String[] parts = argsList.toArray(new String[0]);
 
@@ -173,7 +192,11 @@ public class Main {
                             out = new File(currentDir, stdoutFile);
                         }
 
-                        pb.redirectOutput(out);
+                        if (appendStdout) {
+    pb.redirectOutput(ProcessBuilder.Redirect.appendTo(out));
+} else {
+    pb.redirectOutput(out);
+}
                     } else {
                         pb.redirectOutput(ProcessBuilder.Redirect.INHERIT);
                     }
@@ -185,7 +208,11 @@ public class Main {
                             err = new File(currentDir, stderrFile);
                         }
 
-                        pb.redirectError(err);
+                        if (appendStderr) {
+    pb.redirectError(ProcessBuilder.Redirect.appendTo(err));
+} else {
+    pb.redirectError(err);
+}
                     } else {
                         pb.redirectError(ProcessBuilder.Redirect.INHERIT);
                     }
