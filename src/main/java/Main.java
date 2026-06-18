@@ -51,6 +51,8 @@ public class Main {
             String path = System.getenv("PATH");
             String[] dirs = path.split(File.pathSeparator);
 
+            boolean found = false;
+
             for (String dir : dirs) {
                 File file = new File(dir, parts[0]);
 
@@ -61,10 +63,14 @@ public class Main {
                     Process p = pb.start();
                     p.waitFor();
 
+                    found = true;
                     break;
                 }
             }
 
+            if (!found) {
+                System.out.println(command + ": command not found");
+            }
             System.out.println(command + ": command not found");
     }
 }
