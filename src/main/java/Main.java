@@ -12,22 +12,25 @@ public class Main {
             if (command.equals("exit")) {
                 break;
             }
-            if (command.startsWith("echo ")) {
-                System.out.println(command.substring(5));
-                continue;
-            }
             if (command.startsWith("cd ")) {
             String dir = command.substring(3);
 
-            File target = new File(dir);
+            File target;
+
+            if (dir.startsWith("/")) {
+                target = new File(dir);
+            } else {
+                target = new File(currentDir, dir);
+            }
 
             if (target.exists() && target.isDirectory()) {
-                currentDir = target.getAbsolutePath();
+                currentDir = target.getCanonicalPath();
             } else {
                 System.out.println("cd: " + dir + ": No such file or directory");
             }
 
             continue;
+        
         }
             if (command.equals("pwd")) {
             System.out.println(currentDir);
