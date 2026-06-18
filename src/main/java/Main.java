@@ -71,27 +71,27 @@ if (command.equals("jobs")) {
         }
 
         try {
-    job.process.exitValue();
+            job.process.exitValue();
 
-    System.out.printf("[%d]%c  %-24s%s%n",
-            job.id,
-            marker,
-            "Done",
-            job.command.replaceFirst("\\s*&\\s*$", ""));
+            System.out.printf("[%d]%c  %-24s%s%n",
+                    job.id,
+                    marker,
+                    "Done",
+                    job.command.replaceFirst("\\s*&\\s*$", ""));
 
-    completed.add(job);
+            completed.add(job);
 
-} catch (IllegalThreadStateException e) {
+        } catch (IllegalThreadStateException e) {
 
-    System.out.printf("[%d]%c  %-24s%s%n",
-            job.id,
-            marker,
-            "Running",
-            job.command);
-}
+            System.out.printf("[%d]%c  %-24s%s%n",
+                    job.id,
+                    marker,
+                    "Running",
+                    job.command);
+        }
+    }  
 
     jobs.removeAll(completed);
-
     continue;
 }
             
