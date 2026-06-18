@@ -84,46 +84,27 @@ static int getNextJobId(java.util.ArrayList<Job> jobs) {
             if (command.contains("|")) {
     String[] cmds = command.split("\\|", 2);
 
-    String left = cmds[0].trim();
-    String right = cmds[1].trim();
-
-    String[] leftParts = left.split("\\s+");
-    String[] rightParts = right.split("\\s+");
+    String[] leftParts = cmds[0].trim().split("\\s+");
+    String[] rightParts = cmds[1].trim().split("\\s+");
 
     ProcessBuilder pb1 = new ProcessBuilder(leftParts);
     pb1.directory(new File(currentDir));
     pb1.redirectError(ProcessBuilder.Redirect.INHERIT);
-    pb1.redirectOutput(ProcessBuilder.Redirect.PIPE);
 
     ProcessBuilder pb2 = new ProcessBuilder(rightParts);
-pb2.directory(new File(currentDir));
-pb2.redirectError(ProcessBuilder.Redirect.INHERIT);
-pb2.redirectInput(ProcessBuilder.Redirect.PIPE);
-pb2.redirectOutput(ProcessBuilder.Redirect.INHERIT);
+    pb2.directory(new File(currentDir));
+    pb2.redirectError(ProcessBuilder.Redirect.INHERIT);
+    pb2.redirectOutput(ProcessBuilder.Redirect.INHERIT);
 
-    Process p1 = pb1.start();
-    Process p2 = pb2.start();
+    java.util.List<Process> processes =
+            ProcessBuilder.startPipeline(
+                    java.util.List.of(pb1, pb2)
+            );
 
-    Thread pipeThread = new Thread(() -> {
-        try (
-            java.io.InputStream in = p1.getInputStream();
-            java.io.OutputStream out = p2.getOutputStream()
-        ) {
-            in.transferTo(out);
-            out.close();
-        } catch (Exception ignored) {
-        }
-    });
+    processes.get(processes.size() - 1).waitFor();
 
-pipeThread.start();
-
-p2.waitFor();
-
-p1.destroyForcibly();
-
-pipeThread.join();
-
-continue;
+    continue;
+}
             }
             if (command.equals("exit")) {
                 break;
