@@ -122,6 +122,7 @@ p1.destroyForcibly();
 pipeThread.join();
 
 continue;
+            }
             if (command.equals("exit")) {
                 break;
             }
