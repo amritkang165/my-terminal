@@ -131,16 +131,24 @@ public class Main {
                 argsList.add(current.toString());
             }
 
-            String redirectFile = null;
+            String stdoutFile = null;
+            String stderrFile = null;
 
             for (int i = 0; i < argsList.size(); i++) {
-                if (argsList.get(i).equals(">") || argsList.get(i).equals("1>")) {
-                    redirectFile = argsList.get(i + 1);
+                String arg = argsList.get(i);
+
+                if (arg.equals(">") || arg.equals("1>")) {
+                    stdoutFile = argsList.get(i + 1);
 
                     argsList.remove(i + 1);
                     argsList.remove(i);
+                    i--;
+                } else if (arg.equals("2>")) {
+                    stderrFile = argsList.get(i + 1);
 
-                    break;
+                    argsList.remove(i + 1);
+                    argsList.remove(i);
+                    i--;
                 }
             }
 
@@ -158,19 +166,28 @@ public class Main {
                     ProcessBuilder pb = new ProcessBuilder(parts);
                     pb.directory(new File(currentDir));
 
-                    if (redirectFile != null) {
-                        File out;
+                    if (stdoutFile != null) {
+                        File out = new File(stdoutFile);
 
-                        if (new File(redirectFile).isAbsolute()) {
-                            out = new File(redirectFile);
-                        } else {
-                            out = new File(currentDir, redirectFile);
+                        if (!out.isAbsolute()) {
+                            out = new File(currentDir, stdoutFile);
                         }
 
                         pb.redirectOutput(out);
-                        pb.redirectError(ProcessBuilder.Redirect.INHERIT);
                     } else {
-                        pb.inheritIO();
+                        pb.redirectOutput(ProcessBuilder.Redirect.INHERIT);
+                    }
+
+                    if (stderrFile != null) {
+                        File err = new File(stderrFile);
+
+                        if (!err.isAbsolute()) {
+                            err = new File(currentDir, stderrFile);
+                        }
+
+                        pb.redirectError(err);
+                    } else {
+                        pb.redirectError(ProcessBuilder.Redirect.INHERIT);
                     }
 
                     Process p = pb.start();
