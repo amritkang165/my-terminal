@@ -133,6 +133,20 @@ if (cmd.equals("echo") || cmd.equals("exit") || cmd.equals("type") || cmd.equals
                 argsList.add(current.toString());
             }
 
+            if (current.length() > 0) {
+    argsList.add(current.toString());
+}
+
+boolean background = false;
+
+if (!argsList.isEmpty() && argsList.get(argsList.size() - 1).equals("&")) {
+    background = true;
+    argsList.remove(argsList.size() - 1);
+}
+
+String stdoutFile = null;
+String stderrFile = null;
+
             String stdoutFile = null;
             String stderrFile = null;
 
@@ -219,11 +233,16 @@ if (cmd.equals("echo") || cmd.equals("exit") || cmd.equals("type") || cmd.equals
                         pb.redirectError(ProcessBuilder.Redirect.INHERIT);
                     }
 
-                    Process p = pb.start();
-                    p.waitFor();
+                   Process p = pb.start();
 
-                    found = true;
-                    break;
+if (background) {
+    System.out.println("[1] " + p.pid());
+} else {
+    p.waitFor();
+}
+
+found = true;
+break;
                 }
             }
 
