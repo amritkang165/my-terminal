@@ -147,11 +147,8 @@ if (!argsList.isEmpty() && argsList.get(argsList.size() - 1).equals("&")) {
 String stdoutFile = null;
 String stderrFile = null;
 
-            String stdoutFile = null;
-            String stderrFile = null;
-
-            boolean appendStdout = false;
-            boolean appendStderr = false;
+boolean appendStdout = false;
+boolean appendStderr = false;
 
             for (int i = 0; i < argsList.size(); i++) {
     String arg = argsList.get(i);
@@ -188,6 +185,9 @@ String stderrFile = null;
 }
 
             String[] parts = argsList.toArray(new String[0]);
+            if (parts.length == 0) {
+    continue;
+}
 
             String path = System.getenv("PATH");
             String[] dirs = path.split(File.pathSeparator);
