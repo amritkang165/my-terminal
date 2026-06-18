@@ -83,6 +83,20 @@ public class Main {
             for (int i = 0; i < command.length(); i++) {
                 char c = command.charAt(i);
 
+                if (inDoubleQuote && c == '\\') {
+                if (i + 1 < command.length()) {
+                    char next = command.charAt(i + 1);
+
+                    if (next == '"' || next == '\\') {
+                        current.append(next);
+                        i++;
+                        continue;
+                    }
+
+                    current.append('\\');
+                    continue;
+                }
+            }
                 if (!inSingleQuote && !inDoubleQuote && c == '\\') {
                 if (i + 1 < command.length()) {
                     current.append(command.charAt(i + 1));
