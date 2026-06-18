@@ -57,6 +57,7 @@ int nextJobId = 1;
             continue;
         }
 if (command.equals("jobs")) {
+
     java.util.ArrayList<Job> completed = new java.util.ArrayList<>();
 
     for (int i = 0; i < jobs.size(); i++) {
@@ -81,12 +82,12 @@ if (command.equals("jobs")) {
                     marker,
                     "Done",
                     job.command.replaceFirst("\\s*&\\s*$", ""));
-
             completed.add(job);
         }
     }
 
     jobs.removeAll(completed);
+
     continue;
 }
             
